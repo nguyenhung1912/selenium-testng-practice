@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Bai8_OrangeHRM_MavenPOM_Suite" parallel="none">
+
+    <test name="OrangeHRM_01_Login">
+        <classes>
+            <class name="Bai8_OrangeHRM_POM_Maven.tests.OrangeHRM_LoginTest"/>
+        </classes>
+    </test>
+
+    <test name="OrangeHRM_02_Admin">
+        <classes>
+            <class name="Bai8_OrangeHRM_POM_Maven.tests.OrangeHRM_AdminTest"/>
+        </classes>
+    </test>
+
+    <test name="OrangeHRM_03_PIM">
+        <classes>
+            <class name="Bai8_OrangeHRM_POM_Maven.tests.OrangeHRM_PIMTest"/>
+        </classes>
+    </test>
+
+    <test name="OrangeHRM_04_MyInfo">
+        <classes>
+            <class name="Bai8_OrangeHRM_POM_Maven.tests.OrangeHRM_MyInfoTest"/>
+        </classes>
+    </test>
+
+</suite>

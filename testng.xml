@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Suite tong hop goi cac bo test TestNG tu Bai 4 den Bai 10 -->
+<suite name="AutomationTesting_MasterSuite" parallel="none">
+
+    <test name="Bai4_FirstTest">
+        <classes>
+            <class name="Bai4_Elements_TestNG.FirstTest"/>
+        </classes>
+    </test>
+
+    <suite-files>
+        <suite-file path="testng_bai5.xml"/>
+        <suite-file path="testng_bai6.xml"/>
+        <suite-file path="testng_bai7.xml"/>
+        <suite-file path="testng_bai8.xml"/>
+        <suite-file path="testng_bai9.xml"/>
+        <suite-file path="testng_bai10.xml"/>
+    </suite-files>
+
+</suite>

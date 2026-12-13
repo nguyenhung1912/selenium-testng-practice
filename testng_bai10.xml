@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  BAI 10 - DU AN KIEM THU TU DONG WEBSITE THUONG MAI DIEN TU (1 WEBSITE DUY NHAT - QUY MO LON)
+  AUT: Demo Web Shop (https://demowebshop.tricentis.com)
+  7 Modules: Register, Login, Search/AdvancedSearch/CatalogSort, Product/Wishlist/Compare,
+             Shopping Cart CRUD, Checkout E2E 6-Step + Order History, My Account Management.
+  Chay: mvn test "-DsuiteXmlFile=testng_bai10.xml"
+-->
+<suite name="Bai10_DemoWebShop_AutomationProject_Suite" verbose="1" parallel="none">
+
+    <test name="Module01_RegisterAccount">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_01_RegisterTest"/>
+        </classes>
+    </test>
+
+    <test name="Module02_LoginAndLogout">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_02_LoginTest"/>
+        </classes>
+    </test>
+
+    <test name="Module03_SearchAndCatalog">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_03_SearchAndCatalogTest"/>
+        </classes>
+    </test>
+
+    <test name="Module04_ProductWishlistCompare">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_04_ProductWishlistCompareTest"/>
+        </classes>
+    </test>
+
+    <test name="Module05_ShoppingCartCRUD">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_05_ShoppingCartTest"/>
+        </classes>
+    </test>
+
+    <test name="Module06_CheckoutE2E">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_06_CheckoutE2ETest"/>
+        </classes>
+    </test>
+
+    <test name="Module07_MyAccount">
+        <classes>
+            <class name="Bai10_DemoWebShop_Project.tests.Dws_07_MyAccountTest"/>
+        </classes>
+    </test>
+
+</suite>

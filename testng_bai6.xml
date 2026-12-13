@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Bai6_Suite" parallel="none">
+    <test name="Bai6_Actions_Alerts_Frames_Windows_Robot">
+        <classes>
+            <class name="Bai6_Actions_Alert_Robot.ActionClass"/>
+            <class name="Bai6_Actions_Alert_Robot.AlertTest"/>
+            <class name="Bai6_Actions_Alert_Robot.IframeTest"/>
+            <class name="Bai6_Actions_Alert_Robot.PopupWindowTest"/>
+            <class name="Bai6_Actions_Alert_Robot.RobotClassTest"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,6 @@
+BAO CAO KIEM THU TU DONG - BAI 9
+================================
+Tong so test case: 25
+Passed: 25
+Failed: 0
+Cong cu: Selenium WebDriver 4, TestNG 7, Apache POI 5

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  BAI 9 - Viet testscript voi du lieu lay tu file (Excel + Properties)
+  AUT: Gmail Demo (src/Bai9_DataDriven_Gmail/aut/gmail_demo.html)
+  3 automation testers tuong ung 3 tinh nang cua de bai: ComposeEmail, CreateContact, ReceiveEmail.
+-->
+<suite name="Bai9_DataDriven_GmailDemo_Suite" verbose="1" parallel="none">
+
+    <test name="Bai9_Tester1_ComposeEmail">
+        <classes>
+            <class name="Bai9_DataDriven_Gmail.tests.Bai9_ComposeEmailTest"/>
+        </classes>
+    </test>
+
+    <test name="Bai9_Tester2_CreateContact">
+        <classes>
+            <class name="Bai9_DataDriven_Gmail.tests.Bai9_CreateContactTest"/>
+        </classes>
+    </test>
+
+    <test name="Bai9_Tester3_ReceiveEmail">
+        <classes>
+            <class name="Bai9_DataDriven_Gmail.tests.Bai9_ReceiveEmailTest"/>
+        </classes>
+    </test>
+
+</suite>

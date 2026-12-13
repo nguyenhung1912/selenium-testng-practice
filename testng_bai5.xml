@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Bai5_Suite" parallel="none">
+    <test name="Lab1_Priority_Wikipedia" preserve-order="true">
+        <classes>
+            <class name="Bai5_Priority_MultiSuite.PriorityTest"/>
+        </classes>
+    </test>
+    <test name="Lab2_Suite1_Ninja" preserve-order="true">
+        <classes>
+            <class name="Bai5_Priority_MultiSuite.suite1.Ninja"/>
+        </classes>
+    </test>
+    <test name="Lab2_Suite2_DemoWebShop" preserve-order="true">
+        <classes>
+            <class name="Bai5_Priority_MultiSuite.suite2.DemoWebShop"/>
+        </classes>
+    </test>
+</suite>

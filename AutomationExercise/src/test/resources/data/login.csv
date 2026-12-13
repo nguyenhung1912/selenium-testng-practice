@@ -1,0 +1,4 @@
+caseId,email,password,expected,seedAccount
+LOGIN01,${email},${password},SUCCESS,true
+LOGIN02,${email},WrongPassword@123,Your email or password is incorrect!,true
+LOGIN03,missing.${unique}@example.com,WrongPassword@123,Your email or password is incorrect!,false

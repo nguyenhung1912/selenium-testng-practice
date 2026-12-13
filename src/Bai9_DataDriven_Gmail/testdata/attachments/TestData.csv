@@ -1,0 +1,3 @@
+username,password,expected
+an.nguyen@gmail.com,An@123456,INBOX
+wrong@gmail.com,123,ERROR

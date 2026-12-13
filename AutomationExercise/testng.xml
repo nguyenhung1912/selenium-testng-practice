@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Automation Exercise" parallel="none">
+  <listeners><listener class-name="vn.automation.exercise.core.ArtifactListener"/></listeners>
+  <test name="01 - Register Login Logout">
+    <classes>
+      <class name="vn.automation.exercise.tests.RegisterTest"/>
+      <class name="vn.automation.exercise.tests.LoginLogoutTest"/>
+    </classes>
+  </test>
+  <test name="02 - All products and every detail">
+    <classes><class name="vn.automation.exercise.tests.ProductTest"/></classes>
+  </test>
+  <test name="03 - Product search">
+    <classes><class name="vn.automation.exercise.tests.SearchTest"/></classes>
+  </test>
+</suite>

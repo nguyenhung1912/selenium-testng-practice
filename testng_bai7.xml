@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Bai7_POM_Suite" parallel="none">
+    <test name="Bai7_OrangeHRM_POM">
+        <classes>
+            <class name="Bai7_PageObjectModel.tests.OrangeHRM_POMTest"/>
+        </classes>
+    </test>
+    <test name="Bai7_DemoQA_POM">
+        <classes>
+            <class name="Bai7_PageObjectModel.tests.DemoQA_POMTest"/>
+        </classes>
+    </test>
+</suite>

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================================
+  GMAIL DEMO (AUT cho Bai thuc hanh so 9)
+  -------------------------------------------------------------------------------------
+  Ly do: Gmail that (accounts.google.com) chan dang nhap tu trinh duyet do Selenium
+  dieu khien ("This browser or app may not be secure"), nen khong the tu dong hoa on dinh.
+  File nay mo phong day du 3 tinh nang can test cua Gmail:
+      1. Compose email (soan thu + dinh kem tep + gui)
+      2. Create contact (Google Contacts)
+      3. Receiving email (kiem tra hop thu, doc thu)
+  cung luong dang nhap 2 buoc giong Google (Email -> Next -> Password -> Next) va Sign out.
+  Du lieu luu trong localStorage => thu gui tu tai khoan A se xuat hien trong Inbox cua B.
+  Chay truc tiep bang file:// - khong can server, khong can Internet.
+  =====================================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gmail</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Google Sans", Roboto, Arial, sans-serif; background: #f6f8fc; color: #202124; }
+  button { font-family: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- LOGIN ---------- */
+  #loginView { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f0f4f9; }
+  .login-card { background: #fff; border-radius: 28px; padding: 36px 40px; width: 460px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .g-logo { font-size: 30px; font-weight: 500; letter-spacing: -1px; }
+  .g-logo span:nth-child(1){color:#4285f4}.g-logo span:nth-child(2){color:#ea4335}.g-logo span:nth-child(3){color:#fbbc05}
+  .g-logo span:nth-child(4){color:#4285f4}.g-logo span:nth-child(5){color:#34a853}.g-logo span:nth-child(6){color:#ea4335}
+  .login-card h1 { font-weight: 400; font-size: 32px; margin: 18px 0 6px; }
+  .login-card .sub { margin: 0 0 26px; }
+  .field { width: 100%; padding: 15px 14px; font-size: 16px; border: 1px solid #747775; border-radius: 4px; outline: none; }
+  .field:focus { border: 2px solid #0b57d0; }
+  .err { color: #b3261e; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .row-end { display: flex; justify-content: flex-end; margin-top: 30px; gap: 10px; }
+  .btn-primary { background: #0b57d0; color: #fff; border: none; border-radius: 20px; padding: 10px 24px; font-size: 14px; font-weight: 500; }
+  .btn-text { background: none; color: #0b57d0; border: none; padding: 10px 12px; font-size: 14px; font-weight: 500; }
+  .chip { display: inline-block; border: 1px solid #747775; border-radius: 16px; padding: 4px 12px; margin-bottom: 24px; font-size: 14px; }
+  .show-pass { margin-top: 12px; font-size: 14px; }
+
+  /* ---------- APP SHELL ---------- */
+  #appView header { height: 64px; display: flex; align-items: center; padding: 0 16px; gap: 16px; }
+  #appView header .logo { font-size: 22px; color: #5f6368; min-width: 220px; display: flex; align-items: center; gap: 6px; }
+  #appView header .logo b { color: #ea4335; font-size: 26px; }
+  #searchForm { flex: 1; max-width: 720px; }
+  #searchInput { width: 100%; background: #e9eef6; border: none; border-radius: 24px; padding: 12px 20px; font-size: 16px; outline: none; }
+  #accountBtn { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: none; background: #0b57d0; color: #fff; font-weight: 700; font-size: 16px; }
+  #accountMenu { position: absolute; right: 16px; top: 60px; background: #e9eef6; border-radius: 28px; padding: 20px 24px; width: 340px; box-shadow: 0 4px 12px rgba(0,0,0,.2); z-index: 50; text-align: center; }
+  #accountMenu .who { font-size: 14px; color: #444; margin-bottom: 6px; }
+  #accountMenu .name { font-size: 22px; margin: 10px 0 18px; }
+  .layout { display: flex; }
+  nav { width: 256px; padding: 8px 12px 0 8px; }
+  #composeBtn { background: #c2e7ff; border: none; border-radius: 16px; padding: 18px 24px; font-size: 14px; font-weight: 500; margin: 0 0 16px 4px; }
+  nav a { display: flex; justify-content: space-between; padding: 6px 12px 6px 26px; border-radius: 0 16px 16px 0; color: #202124; text-decoration: none; font-size: 14px; }
+  nav a.active { background: #d3e3fd; font-weight: 700; }
+  main { flex: 1; background: #fff; border-radius: 16px; margin: 0 16px 16px 0; min-height: calc(100vh - 80px); padding: 8px 0; }
+  .toolbar { padding: 8px 16px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; color: #5f6368; font-size: 14px; }
+
+  /* ---------- MAIL LIST ---------- */
+  table.F { width: 100%; border-collapse: collapse; }
+  tr.zA { cursor: pointer; border-bottom: 1px solid #f1f3f4; font-size: 14px; }
+  tr.zA:hover { box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px rgba(60,64,67,.3); }
+  tr.zA td { padding: 10px 12px; white-space: nowrap; }
+  tr.zE { background: #fff; font-weight: 700; }
+  tr.yO { background: #f2f6fc; font-weight: 400; }
+  td.yW { width: 200px; }
+  td.xY { overflow: hidden; text-overflow: ellipsis; max-width: 600px; }
+  .y2 { color: #5f6368; font-weight: 400; }
+  td.xW { text-align: right; width: 90px; font-size: 12px; }
+  .att-ico { color: #5f6368; margin-right: 4px; }
+  .empty { padding: 40px; text-align: center; color: #5f6368; }
+
+  /* ---------- MAIL DETAIL ---------- */
+  .detail { padding: 16px 56px; }
+  h2.hP { font-weight: 400; font-size: 22px; margin: 8px 0 20px; }
+  .meta { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .gD { font-weight: 700; }
+  .go { color: #5f6368; }
+  .to-line { color: #5f6368; font-size: 12px; margin-bottom: 20px; }
+  .a3s { font-size: 14px; line-height: 1.6; white-space: pre-wrap; }
+  .aQH { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .aZo { border: 1px solid #dadce0; border-radius: 8px; padding: 12px 16px; width: 200px; font-size: 13px; }
+  .aV3 { font-weight: 500; display: block; overflow: hidden; text-overflow: ellipsis; }
+  .SaH2Ve { color: #5f6368; font-size: 12px; }
+
+  /* ---------- COMPOSE ---------- */
+  #composeDialog { position: fixed; right: 24px; bottom: 0; width: 540px; background: #fff; border-radius: 8px 8px 0 0; box-shadow: 0 8px 10px 1px rgba(0,0,0,.14), 0 3px 14px 2px rgba(0,0,0,.12); z-index: 40; }
+  .compose-head { background: #f2f6fc; padding: 10px 16px; border-radius: 8px 8px 0 0; display: flex; justify-content: space-between; font-size: 14px; font-weight: 500; }
+  .compose-head button { background: none; border: none; font-size: 16px; }
+  .compose-body { padding: 0 16px; }
+  .compose-body input[type=text] { width: 100%; border: none; border-bottom: 1px solid #f1f3f4; padding: 10px 0; font-size: 14px; outline: none; }
+  #messageBody { min-height: 200px; padding: 10px 0; font-size: 14px; outline: none; white-space: pre-wrap; }
+  .attach-row { padding: 8px 0; font-size: 13px; color: #5f6368; }
+  #attachmentList div.dL { background: #f5f5f5; margin: 4px 0; padding: 6px 10px; font-size: 13px; display: flex; justify-content: space-between; }
+  #attachmentList .dL b { color: #0b57d0; }
+  .compose-foot { padding: 12px 16px; display: flex; align-items: center; gap: 16px; }
+  #sendBtn { background: #0b57d0; color: #fff; border: none; border-radius: 18px; padding: 9px 24px; font-weight: 500; }
+  #composeError { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 60; }
+  #composeError .box { background: #fff; padding: 24px; border-radius: 8px; width: 420px; }
+  #composeError h3 { margin: 0 0 12px; font-weight: 400; }
+
+  /* ---------- CONTACTS ---------- */
+  .contacts { padding: 8px 32px; }
+  .contacts h1 { font-weight: 400; font-size: 22px; }
+  #createContactBtn { background: #c2e7ff; border: none; border-radius: 16px; padding: 14px 22px; font-weight: 500; }
+  table.contact-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+  table.contact-table th { text-align: left; color: #5f6368; font-weight: 500; padding: 8px; border-bottom: 1px solid #dadce0; }
+  table.contact-table td { padding: 10px 8px; border-bottom: 1px solid #f1f3f4; }
+  table.contact-table tr.contact-row { cursor: pointer; }
+  .form-grid { max-width: 560px; }
+  .form-grid label { display: block; font-size: 12px; color: #5f6368; margin: 14px 0 4px; }
+  .form-grid input, .form-grid textarea { width: 100%; padding: 12px; border: 1px solid #747775; border-radius: 4px; font-size: 15px; }
+  .contact-actions { display: flex; justify-content: space-between; align-items: center; max-width: 560px; margin-bottom: 8px; }
+  #saveContactBtn { background: #0b57d0; color: #fff; border: none; border-radius: 18px; padding: 10px 24px; font-weight: 500; }
+  #saveContactBtn:disabled { background: #e3e3e3; color: #9e9e9e; cursor: default; }
+  .detail-field { margin: 12px 0; font-size: 15px; }
+  .detail-field span.lbl { display: inline-block; width: 110px; color: #5f6368; font-size: 13px; }
+  #contactDisplayName { font-weight: 400; font-size: 32px; margin: 20px 0; }
+
+  /* ---------- TOAST ---------- */
+  #toast { position: fixed; left: 24px; bottom: 24px; background: #323232; color: #fff; padding: 14px 24px; border-radius: 4px; font-size: 14px; z-index: 70; }
+  #toast a { color: #8ab4f8; margin-left: 18px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<!-- =============================== LOGIN VIEW =============================== -->
+<div id="loginView" class="hidden">
+  <div class="login-card">
+    <div class="g-logo"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+
+    <!-- Buoc 1: nhap email -->
+    <div id="stepIdentifier">
+      <h1 id="headingText">Sign in</h1>
+      <p class="sub">to continue to Gmail</p>
+      <input id="identifierId" class="field" type="email" name="identifier" autocomplete="off" aria-label="Email or phone" placeholder="Email or phone">
+      <div id="identifierError" class="err" aria-live="assertive"></div>
+      <div class="row-end">
+        <button id="createAccountLink" class="btn-text" type="button">Create account</button>
+        <button id="identifierNext" class="btn-primary" type="button">Next</button>
+      </div>
+    </div>
+
+    <!-- Buoc 2: nhap mat khau -->
+    <div id="stepPassword" class="hidden">
+      <h1 id="welcomeText">Welcome</h1>
+      <div id="profileIdentifier" class="chip"></div>
+      <input id="password" class="field" type="password" name="Passwd" autocomplete="off" aria-label="Enter your password" placeholder="Enter your password">
+      <div id="passwordError" class="err" aria-live="assertive"></div>
+      <label class="show-pass"><input type="checkbox" id="showPassword"> Show password</label>
+      <div class="row-end">
+        <button id="backToIdentifier" class="btn-text" type="button">Back</button>
+        <button id="passwordNext" class="btn-primary" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =============================== APP VIEW =============================== -->
+<div id="appView" class="hidden">
+  <header>
+    <div class="logo"><b>M</b> Gmail</div>
+    <form id="searchForm" onsubmit="return false;">
+      <input id="searchInput" name="q" type="text" aria-label="Search mail" placeholder="Search mail">
+    </form>
+    <button id="accountBtn" type="button" aria-label="Google Account"></button>
+  </header>
+  <div id="accountMenu" class="hidden">
+    <div class="who" id="accountEmail"></div>
+    <div class="name" id="accountName"></div>
+    <button id="signOutBtn" class="btn-primary" type="button">Sign out</button>
+  </div>
+
+  <div class="layout">
+    <nav>
+      <button id="composeBtn" type="button" aria-label="Compose">&#9998;&nbsp; Compose</button>
+      <a href="#/inbox" id="navInbox" data-nav="inbox"><span>Inbox</span><span id="inboxCount" class="bsU"></span></a>
+      <a href="#/sent" id="navSent" data-nav="sent"><span>Sent</span><span></span></a>
+      <a href="#/contacts" id="navContacts" data-nav="contacts"><span>Contacts</span><span id="contactCount"></span></a>
+    </nav>
+    <main id="mainView"></main>
+  </div>
+</div>
+
+<!-- =============================== COMPOSE DIALOG =============================== -->
+<div id="composeDialog" role="dialog" aria-label="New Message" class="hidden">
+  <div class="compose-head"><span>New Message</span><button id="closeCompose" type="button" aria-label="Save &amp; close">&#10005;</button></div>
+  <div class="compose-body">
+    <input type="text" name="to" id="toField" aria-label="To recipients" placeholder="To">
+    <input type="text" name="subjectbox" id="subjectField" aria-label="Subject" placeholder="Subject">
+    <div id="messageBody" role="textbox" aria-label="Message Body" contenteditable="true"></div>
+    <div class="attach-row">&#128206; Attach files: <input type="file" name="Filedata" id="fileInput" multiple aria-label="Attach files"></div>
+    <div id="attachmentList"></div>
+  </div>
+  <div class="compose-foot">
+    <button id="sendBtn" type="button" aria-label="Send">Send</button>
+    <span id="attachCount" class="SaH2Ve"></span>
+  </div>
+</div>
+
+<div id="composeError" class="hidden" role="alertdialog">
+  <div class="box">
+    <h3>Error</h3>
+    <div id="composeErrorMsg"></div>
+    <div class="row-end"><button id="composeErrorOk" class="btn-primary" type="button">OK</button></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden" role="alert"><span id="toastMsg"></span><a id="toastAction"></a></div>
+
+<script>
+/* =====================================================================================
+   DU LIEU MAU (tai khoan + thu da co san trong hop thu)
+   ===================================================================================== */
+var ACCOUNTS = [
+  { email: "an.nguyen@gmail.com",   password: "An@123456",    name: "Nguyen Van An" },
+  { email: "binh.tran@gmail.com",   password: "Binh@123456",  name: "Tran Thi Binh" },
+  { email: "cuong.le@gmail.com",    password: "Cuong@123456", name: "Le Minh Cuong" },
+  { email: "tester.auto@gmail.com", password: "Tester@123",   name: "Automation Tester" }
+];
+var DB_KEY = "gmailDemo.db", SESSION_KEY = "gmailDemo.session";
+
+function seedDB() {
+  var now = Date.now(), h = 3600 * 1000;
+  return {
+    seq: 100,
+    emails: [
+      { id: 1, from: "binh.tran@gmail.com", to: ["an.nguyen@gmail.com"], subject: "Bao cao tien do tuan 47",
+        body: "Chao anh An,\n\nEm gui anh bao cao tien do du an tuan 47. Tat ca 120 test case da duoc thuc thi, ty le pass dat 95%.\n\nTran trong,\nBinh",
+        attachments: [{ name: "TienDo_Tuan47.xlsx", size: 24576 }], date: now - 2 * h, readBy: [] },
+      { id: 2, from: "cuong.le@gmail.com", to: ["an.nguyen@gmail.com", "binh.tran@gmail.com"], subject: "Lich hop review sprint 12",
+        body: "Chao ca nhom,\n\nBuoi hop review sprint 12 se dien ra luc 9h sang thu Hai tai phong hop tang 5.\n\nCuong",
+        attachments: [], date: now - 5 * h, readBy: [] },
+      { id: 3, from: "an.nguyen@gmail.com", to: ["binh.tran@gmail.com"], subject: "Tai lieu kiem thu tu dong",
+        body: "Chao Binh,\n\nAnh gui em tai lieu huong dan Selenium WebDriver va TestNG de chuan bi cho Bai thuc hanh so 9.\n\nAn",
+        attachments: [{ name: "Selenium_TestNG_Guide.pdf", size: 512000 }], date: now - 26 * h, readBy: [] },
+      { id: 4, from: "tester.auto@gmail.com", to: ["cuong.le@gmail.com"], subject: "Ket qua chay regression test",
+        body: "Chao anh Cuong,\n\nKet qua regression test dem qua: 342 passed, 3 failed, 5 skipped. Chi tiet trong file dinh kem.\n\nAutomation Tester",
+        attachments: [{ name: "Regression_Report.html", size: 81920 }], date: now - 30 * h, readBy: [] },
+      { id: 5, from: "cuong.le@gmail.com", to: ["tester.auto@gmail.com"], subject: "Yeu cau bo sung test case Data-Driven",
+        body: "Chao ban,\n\nNho ban bo sung cac test case doc du lieu tu file Excel va Properties cho module Gmail.\n\nCam on,\nCuong",
+        attachments: [{ name: "Yeu_cau_DDT.docx", size: 20480 }], date: now - 50 * h, readBy: [] }
+    ],
+    contacts: {}
+  };
+}
+function loadDB() {
+  var raw = localStorage.getItem(DB_KEY);
+  if (!raw) { var d = seedDB(); saveDB(d); return d; }
+  return JSON.parse(raw);
+}
+function saveDB(d) { localStorage.setItem(DB_KEY, JSON.stringify(d)); }
+if (location.search.indexOf("reset=true") >= 0) { localStorage.removeItem(DB_KEY); localStorage.removeItem(SESSION_KEY); }
+var db = loadDB();
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function account(email) { email = (email || "").toLowerCase(); for (var i = 0; i < ACCOUNTS.length; i++) if (ACCOUNTS[i].email === email) return ACCOUNTS[i]; return null; }
+function displayName(email) { var a = account(email); return a ? a.name : email; }
+function currentUser() { var e = localStorage.getItem(SESSION_KEY); return e ? account(e) : null; }
+function fmtDate(t) { var d = new Date(t), n = new Date(); if (d.toDateString() === n.toDateString()) return d.toTimeString().substr(0, 5); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+function isEmail(s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s); }
+var toastTimer;
+function toast(msg, actionText, actionFn) {
+  $("toastMsg").textContent = msg; $("toastAction").textContent = actionText || "";
+  $("toastAction").onclick = actionFn || null; $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { $("toast").classList.add("hidden"); }, 6000);
+}
+
+/* =====================================================================================
+   LOGIN (2 buoc nhu Google)
+   ===================================================================================== */
+var pendingEmail = null;
+function showLogin() {
+  $("appView").classList.add("hidden"); $("composeDialog").classList.add("hidden"); $("loginView").classList.remove("hidden");
+  $("stepIdentifier").classList.remove("hidden"); $("stepPassword").classList.add("hidden");
+  $("identifierId").value = ""; $("password").value = ""; $("identifierError").textContent = ""; $("passwordError").textContent = "";
+  document.title = "Gmail"; $("identifierId").focus();
+}
+$("identifierNext").onclick = function () {
+  var v = $("identifierId").value.trim();
+  $("identifierError").textContent = "";
+  if (!v) { $("identifierError").textContent = "Enter an email or phone number"; return; }
+  if (!account(v)) { $("identifierError").textContent = "Couldn't find your Google Account"; return; }
+  pendingEmail = v.toLowerCase();
+  setTimeout(function () {                        // mo phong do tre mang
+    $("stepIdentifier").classList.add("hidden"); $("stepPassword").classList.remove("hidden");
+    $("welcomeText").textContent = "Hi " + account(pendingEmail).name.split(" ").pop();
+    $("profileIdentifier").textContent = pendingEmail; $("password").focus();
+  }, 400);
+};
+$("identifierId").addEventListener("keydown", function (e) { if (e.key === "Enter") $("identifierNext").click(); });
+$("backToIdentifier").onclick = showLogin;
+$("showPassword").onchange = function () { $("password").type = this.checked ? "text" : "password"; };
+$("passwordNext").onclick = function () {
+  var p = $("password").value;
+  $("passwordError").textContent = "";
+  if (!p) { $("passwordError").textContent = "Enter a password"; return; }
+  if (account(pendingEmail).password !== p) { $("passwordError").textContent = "Wrong password. Try again or click Forgot password to reset it."; return; }
+  setTimeout(function () { localStorage.setItem(SESSION_KEY, pendingEmail); location.hash = "#/inbox"; route(); }, 400);
+};
+$("password").addEventListener("keydown", function (e) { if (e.key === "Enter") $("passwordNext").click(); });
+$("createAccountLink").onclick = function () { $("identifierError").textContent = "Account creation is disabled in this demo"; };
+
+/* =====================================================================================
+   APP SHELL + ROUTER
+   ===================================================================================== */
+$("accountBtn").onclick = function (e) { e.stopPropagation(); $("accountMenu").classList.toggle("hidden"); };
+document.addEventListener("click", function (e) { if (!$("accountMenu").contains(e.target)) $("accountMenu").classList.add("hidden"); });
+$("signOutBtn").onclick = function () {
+  localStorage.removeItem(SESSION_KEY); $("accountMenu").classList.add("hidden");
+  location.hash = "#/login"; route();
+};
+$("searchInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { location.hash = "#/search/" + encodeURIComponent(this.value.trim()); }
+});
+
+function inboxOf(email) {
+  return db.emails.filter(function (m) { return m.to.indexOf(email) >= 0 && !(m.deletedBy || []).includes(email); })
+                  .sort(function (a, b) { return b.date - a.date; });
+}
+function sentOf(email) { return db.emails.filter(function (m) { return m.from === email; }).sort(function (a, b) { return b.date - a.date; }); }
+function unreadCount(email) { return inboxOf(email).filter(function (m) { return m.readBy.indexOf(email) < 0; }).length; }
+
+function renderShell(user, nav) {
+  $("loginView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("accountBtn").textContent = user.name.charAt(0);
+  $("accountBtn").setAttribute("aria-label", "Google Account: " + user.name + " (" + user.email + ")");
+  $("accountEmail").textContent = user.email; $("accountName").textContent = "Hi, " + user.name.split(" ").pop() + "!";
+  var u = unreadCount(user.email); $("inboxCount").textContent = u > 0 ? u : "";
+  $("contactCount").textContent = (db.contacts[user.email] || []).length || "";
+  Array.prototype.forEach.call(document.querySelectorAll("nav a"), function (a) { a.classList.toggle("active", a.getAttribute("data-nav") === nav); });
+  document.title = (nav === "contacts") ? "Google Contacts" :
+    ((nav === "sent" ? "Sent Mail" : "Inbox") + (u > 0 && nav !== "sent" ? " (" + u + ")" : "") + " - " + user.email + " - Gmail");
+}
+
+function renderList(user, mails, title, folder) {
+  var html = '<div class="toolbar"><span id="folderTitle">' + esc(title) + '</span><span id="mailCount">' +
+             (mails.length ? "1-" + mails.length + " of " + mails.length : "") + '</span></div>';
+  if (!mails.length) {
+    html += '<div class="empty" id="emptyMsg">' + (folder === "sent" ? "No sent messages! Send one now!" : "No new mail!") + '</div>';
+  } else {
+    html += '<table class="F" id="mailList" role="grid"><tbody>';
+    mails.forEach(function (m) {
+      var unread = folder !== "sent" && m.readBy.indexOf(user.email) < 0;
+      var who = folder === "sent" ? "To: " + m.to.map(displayName).join(", ") : displayName(m.from);
+      html += '<tr class="zA ' + (unread ? "zE" : "yO") + '" data-id="' + m.id + '" role="row">' +
+              '<td class="yW"><span class="zF" email="' + esc(folder === "sent" ? m.to.join(",") : m.from) + '" name="' + esc(who) + '">' + esc(who) + '</span></td>' +
+              '<td class="xY">' + (m.attachments.length ? '<span class="att-ico" title="Has attachment">&#128206;</span>' : "") +
+              '<span class="bog">' + esc(m.subject || "(no subject)") + '</span><span class="y2"> - ' + esc(m.body.replace(/\n/g, " ").substr(0, 80)) + '</span></td>' +
+              '<td class="xW"><span title="' + new Date(m.date).toString() + '">' + fmtDate(m.date) + '</span></td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  $("mainView").innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll("tr.zA"), function (tr) {
+    tr.onclick = function () { location.hash = "#/mail/" + tr.getAttribute("data-id"); };
+  });
+}
+
+function renderMail(user, id) {
+  var m = db.emails.filter(function (x) { return x.id === id; })[0];
+  if (!m) { $("mainView").innerHTML = '<div class="empty">Message not found</div>'; return; }
+  if (m.readBy.indexOf(user.email) < 0) { m.readBy.push(user.email); saveDB(db); renderShell(user, "inbox"); }
+  var html = '<div class="toolbar"><button id="backBtn" class="btn-text" type="button">&#8592; Back to Inbox</button>' +
+             '<button id="deleteBtn" class="btn-text" type="button">Delete</button></div><div class="detail">' +
+             '<h2 class="hP" id="mailSubject">' + esc(m.subject || "(no subject)") + '</h2>' +
+             '<div class="meta"><span><span class="gD" id="mailSender" email="' + esc(m.from) + '" name="' + esc(displayName(m.from)) + '">' + esc(displayName(m.from)) +
+             '</span> <span class="go">&lt;' + esc(m.from) + '&gt;</span></span><span class="g3" id="mailDate">' + new Date(m.date).toLocaleString("en-US") + '</span></div>' +
+             '<div class="to-line" id="mailTo">to ' + esc(m.to.join(", ")) + '</div>' +
+             '<div class="a3s" id="mailBody">' + esc(m.body) + '</div>';
+  if (m.attachments.length) {
+    html += '<div class="aQH" id="mailAttachments">';
+    m.attachments.forEach(function (a) { html += '<div class="aZo"><span class="aV3">' + esc(a.name) + '</span><span class="SaH2Ve">' + fmtSize(a.size) + '</span></div>'; });
+    html += '</div>';
+  }
+  $("mainView").innerHTML = html + '</div>';
+  document.title = (m.subject || "(no subject)") + " - " + user.email + " - Gmail";
+  $("backBtn").onclick = function () { location.hash = "#/inbox"; };
+  $("deleteBtn").onclick = function () { m.deletedBy = (m.deletedBy || []).concat([user.email]); saveDB(db); location.hash = "#/inbox"; toast("Conversation moved to Trash."); };
+}
+
+/* ---------------- CONTACTS ---------------- */
+function contactsOf(email) { return db.contacts[email] || (db.contacts[email] = []); }
+function renderContacts(user) {
+  var list = contactsOf(user.email);
+  var html = '<div class="contacts"><div class="contact-actions"><h1 id="contactsHeader">Contacts (' + list.length + ')</h1>' +
+             '<button id="createContactBtn" type="button">+ Create contact</button></div>';
+  if (!list.length) html += '<div class="empty" id="noContacts">No contacts yet</div>';
+  else {
+    html += '<table class="contact-table" id="contactList"><thead><tr><th>Name</th><th>Email</th><th>Phone number</th><th>Job title &amp; company</th></tr></thead><tbody>';
+    list.forEach(function (c) {
+      html += '<tr class="contact-row" data-id="' + c.id + '"><td class="contact-name">' + esc((c.firstName + " " + c.lastName).trim()) + '</td>' +
+              '<td class="contact-email">' + esc(c.email) + '</td><td class="contact-phone">' + esc(c.phone) + '</td><td class="contact-company">' + esc(c.company) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+  }
+  $("mainView").innerHTML = html + '</div>';
+  $("createContactBtn").onclick = function () { location.hash = "#/contacts/new"; };
+  Array.prototype.forEach.call(document.querySelectorAll("tr.contact-row"), function (tr) {
+    tr.onclick = function () { location.hash = "#/contacts/" + tr.getAttribute("data-id"); };
+  });
+}
+function renderNewContact(user) {
+  $("mainView").innerHTML =
+    '<div class="contacts"><div class="contact-actions"><button id="cancelContactBtn" class="btn-text" type="button">&#10005; Cancel</button>' +
+    '<button id="saveContactBtn" type="button" disabled>Save</button></div><h1>Create contact</h1><div class="form-grid">' +
+    '<label for="firstName">First name</label><input id="firstName" name="firstName" aria-label="First name">' +
+    '<label for="lastName">Last name</label><input id="lastName" name="lastName" aria-label="Last name">' +
+    '<label for="company">Company</label><input id="company" name="company" aria-label="Company">' +
+    '<label for="jobTitle">Job title</label><input id="jobTitle" name="jobTitle" aria-label="Job title">' +
+    '<label for="contactEmail">Email</label><input id="contactEmail" name="email" aria-label="Email">' +
+    '<div id="emailError" class="err"></div>' +
+    '<label for="phone">Phone</label><input id="phone" name="phone" aria-label="Phone">' +
+    '<div id="phoneError" class="err"></div>' +
+    '<label for="notes">Notes</label><textarea id="notes" name="notes" rows="3" aria-label="Notes"></textarea></div></div>';
+  var inputs = ["firstName", "lastName", "company", "contactEmail", "phone"];
+  inputs.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      $("saveContactBtn").disabled = !inputs.some(function (k) { return $(k).value.trim() !== ""; });
+    });
+  });
+  $("cancelContactBtn").onclick = function () { location.hash = "#/contacts"; };
+  $("saveContactBtn").onclick = function () {
+    var email = $("contactEmail").value.trim(), phone = $("phone").value.trim(), ok = true;
+    $("emailError").textContent = ""; $("phoneError").textContent = "";
+    if (email && !isEmail(email)) { $("emailError").textContent = "Invalid email address"; ok = false; }
+    if (phone && !/^\+?[0-9 .\-()]{6,20}$/.test(phone)) { $("phoneError").textContent = "Invalid phone number"; ok = false; }
+    if (!ok) return;
+    var c = { id: ++db.seq, firstName: $("firstName").value.trim(), lastName: $("lastName").value.trim(), company: $("company").value.trim(),
+              jobTitle: $("jobTitle").value.trim(), email: email, phone: phone, notes: $("notes").value.trim(), created: Date.now() };
+    contactsOf(user.email).push(c); saveDB(db);
+    location.hash = "#/contacts/" + c.id; toast("Contact saved");
+  };
+}
+function renderContactDetail(user, id) {
+  var c = contactsOf(user.email).filter(function (x) { return x.id === id; })[0];
+  if (!c) { $("mainView").innerHTML = '<div class="empty">Contact not found</div>'; return; }
+  $("mainView").innerHTML =
+    '<div class="contacts"><div class="contact-actions"><button id="backToContacts" class="btn-text" type="button">&#8592; Back</button>' +
+    '<button id="deleteContactBtn" class="btn-text" type="button">Delete</button></div>' +
+    '<h1 id="contactDisplayName">' + esc((c.firstName + " " + c.lastName).trim()) + '</h1>' +
+    '<div class="detail-field"><span class="lbl">Company</span><span id="detailCompany">' + esc(c.company) + '</span></div>' +
+    '<div class="detail-field"><span class="lbl">Job title</span><span id="detailJobTitle">' + esc(c.jobTitle) + '</span></div>' +
+    '<div class="detail-field"><span class="lbl">Email</span><span id="detailEmail">' + esc(c.email) + '</span></div>' +
+    '<div class="detail-field"><span class="lbl">Phone</span><span id="detailPhone">' + esc(c.phone) + '</span></div>' +
+    '<div class="detail-field"><span class="lbl">Notes</span><span id="detailNotes">' + esc(c.notes) + '</span></div></div>';
+  $("backToContacts").onclick = function () { location.hash = "#/contacts"; };
+  $("deleteContactBtn").onclick = function () {
+    db.contacts[user.email] = contactsOf(user.email).filter(function (x) { return x.id !== id; }); saveDB(db);
+    location.hash = "#/contacts"; toast("Contact deleted");
+  };
+}
+
+/* ---------------- COMPOSE ---------------- */
+var pendingFiles = [];
+$("composeBtn").onclick = function () {
+  $("toField").value = ""; $("subjectField").value = ""; $("messageBody").innerText = ""; $("fileInput").value = "";
+  pendingFiles = []; renderAttachments(); $("composeDialog").classList.remove("hidden"); $("toField").focus();
+};
+$("closeCompose").onclick = function () { $("composeDialog").classList.add("hidden"); };
+$("fileInput").onchange = function () {
+  Array.prototype.forEach.call(this.files, function (f) { pendingFiles.push({ name: f.name, size: f.size }); });
+  this.value = "";
+  renderAttachments();
+};
+function renderAttachments() {
+  $("attachmentList").innerHTML = pendingFiles.map(function (f, i) {
+    return '<div class="dL"><span><b class="vI">' + esc(f.name) + '</b> <span class="SaH2Ve">(' + fmtSize(f.size) + ')</span></span>' +
+           '<a href="javascript:void(0)" class="remove-att" data-i="' + i + '">&#10005;</a></div>';
+  }).join("");
+  $("attachCount").textContent = pendingFiles.length ? pendingFiles.length + " attachment(s)" : "";
+  Array.prototype.forEach.call(document.querySelectorAll(".remove-att"), function (a) {
+    a.onclick = function () { pendingFiles.splice(+a.getAttribute("data-i"), 1); renderAttachments(); };
+  });
+}
+function composeError(msg) { $("composeErrorMsg").textContent = msg; $("composeError").classList.remove("hidden"); }
+$("composeErrorOk").onclick = function () { $("composeError").classList.add("hidden"); };
+$("sendBtn").onclick = function () {
+  var user = currentUser();
+  var to = $("toField").value.split(/[,;]/).map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean);
+  if (!to.length) { composeError("Please specify at least one recipient."); return; }
+  for (var i = 0; i < to.length; i++) {
+    if (!isEmail(to[i])) { composeError('The address "' + to[i] + '" in the "To" field was not recognized. Please make sure that all addresses are properly formed.'); return; }
+  }
+  var subject = $("subjectField").value.trim(), body = $("messageBody").innerText.replace(/\s+$/, "");
+  var m = { id: ++db.seq, from: user.email, to: to, subject: subject, body: body, attachments: pendingFiles.slice(), date: Date.now(), readBy: [] };
+  $("composeDialog").classList.add("hidden");
+  toast("Sending...");
+  setTimeout(function () {
+    db.emails.push(m); saveDB(db); route();
+    toast("Message sent", "View message", function () { location.hash = "#/mail/" + m.id; });
+  }, 600);
+};
+
+/* ---------------- ROUTER ---------------- */
+function route() {
+  db = loadDB();
+  var user = currentUser(), h = location.hash || "#/inbox", p = h.replace(/^#\//, "").split("/");
+  if (!user) { if (p[0] !== "login") history.replaceState(null, "", "#/login"); showLogin(); return; }
+  if (p[0] === "login" || p[0] === "") { history.replaceState(null, "", "#/inbox"); p = ["inbox"]; }
+  switch (p[0]) {
+    case "sent":     renderShell(user, "sent"); renderList(user, sentOf(user.email), "Sent", "sent"); break;
+    case "mail":     renderShell(user, "inbox"); renderMail(user, +p[1]); break;
+    case "search":
+      var q = decodeURIComponent(p[1] || "").toLowerCase();
+      renderShell(user, "inbox");
+      renderList(user, inboxOf(user.email).filter(function (m) {
+        return (m.subject + " " + m.body + " " + m.from + " " + displayName(m.from)).toLowerCase().indexOf(q) >= 0;
+      }), 'Search results for "' + q + '"', "search");
+      break;
+    case "contacts":
+      renderShell(user, "contacts");
+      if (p[1] === "new") renderNewContact(user); else if (p[1]) renderContactDetail(user, +p[1]); else renderContacts(user);
+      break;
+    default:         renderShell(user, "inbox"); renderList(user, inboxOf(user.email), "Inbox", "inbox");
+  }
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
