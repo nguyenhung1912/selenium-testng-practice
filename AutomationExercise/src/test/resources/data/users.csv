@@ -1,2 +1,0 @@
-caseId,name,email,password,title,day,month,year,firstName,lastName,company,address1,address2,country,state,city,zipcode,mobile
-USER01,Automation Tester,ae.${unique}@example.com,Demo@2026Test,Mr,15,6,1995,Automation,Tester,QA Training,"123 Test Street, District 1",Floor 2,India,Maharashtra,Mumbai,001234,0901234567

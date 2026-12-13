@@ -1,7 +1,0 @@
-caseId,keyword,expectedIds
-SEARCH01,Blue Top,1
-SEARCH02,blue top,1
-SEARCH03,BLUE TOP,1
-SEARCH04,Jeans,33|35|37
-SEARCH05,Blue,1|16|21|24|37|41|43
-SEARCH06,zz_no_such_product_826491,

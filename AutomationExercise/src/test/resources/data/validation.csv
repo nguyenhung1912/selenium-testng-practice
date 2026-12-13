@@ -1,6 +1,0 @@
-caseId,form,name,email,password,invalidField
-VALID01,signup,,valid@example.com,,signup-name
-VALID02,signup,Tester,invalid-email,,signup-email
-VALID03,login,,valid@example.com,,login-password
-VALID04,login,,,SomePassword,login-email
-VALID05,login,,invalid-email,SomePassword,login-email
