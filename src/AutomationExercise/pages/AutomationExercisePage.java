@@ -12,10 +12,6 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import common.BasePage;
 
-/**
- * Lop Page Object co so cho website AutomationExercise.
- * Tap trung xu ly popup consent, quang cao Google Ads / #google_vignette va kiem tra anh tai thanh cong.
- */
 public abstract class AutomationExercisePage extends BasePage {
 
     private static final By CONSENT_ACCEPT_BTN = By.cssSelector("button.fc-cta-consent");
@@ -40,10 +36,6 @@ public abstract class AutomationExercisePage extends BasePage {
         }
     }
 
-    /**
-     * Cho ngan de phat hien chuyen trang hoac quang cao #google_vignette sau khi click.
-     * Neu bi chan boi #google_vignette thi dieu huong truc tiep toi expectedPath.
-     */
     protected void handleVignetteRedirect(String expectedPath) {
         try {
             new WebDriverWait(driver, Duration.ofSeconds(3)).until(d -> {
@@ -63,7 +55,6 @@ public abstract class AutomationExercisePage extends BasePage {
         dismissConsentAndAds();
     }
 
-    /** Kiem tra anh hien thi va da tai du lieu that su (naturalWidth > 0). */
     protected boolean isImageLoaded(WebElement img) {
         if (img == null || !img.isDisplayed()) {
             return false;

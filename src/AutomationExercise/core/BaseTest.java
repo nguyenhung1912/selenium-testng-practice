@@ -9,9 +9,6 @@ import org.testng.annotations.BeforeMethod;
 import common.ConfigReader;
 import common.DriverManager;
 
-/**
- * Lop co so cho cac test script kiem thu https://automationexercise.com.
- */
 public abstract class BaseTest {
 
     public static final String CONFIG_PATH = "src/AutomationExercise/testdata/config.properties";
@@ -58,9 +55,7 @@ public abstract class BaseTest {
         }
     }
 
-    /** Hook cho lop con don dep du lieu (vi du: xoa tai khoan test) truoc khi dong trinh duyet. */
     protected void cleanupBeforeQuit() {
-        // Lop con ghi de neu can
     }
 
     protected void step(String message) {

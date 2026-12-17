@@ -3,9 +3,6 @@ package AutomationExercise.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/**
- * Page Object cho Trang chu (Home Page) va thanh dieu huong chung cua AutomationExercise.
- */
 public class HomePage extends AutomationExercisePage {
 
     private static final By LOGO = By.cssSelector("div.logo img");

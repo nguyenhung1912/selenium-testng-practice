@@ -16,9 +16,6 @@ import AutomationExercise.pages.LoginSignupPage;
 import AutomationExercise.pages.SignupAccountPage;
 import common.ConfigReader;
 
-/**
- * Yeu cau 1: Kiem thu chuc nang Register, Login, Logout User (Data-Driven tu file .xls va .csv).
- */
 public class TC01_RegisterLoginLogoutTest extends BaseTest {
 
     private static final String PLACEHOLDER_XLS_EMAIL = "{{REGISTERED_EMAIL}}";
@@ -51,14 +48,12 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         return DataFileUtils.readCsvData(cfg.get("csv.user.path"));
     }
 
-    /** Them timestamp vao truoc dau @ de moi lan chay Register co 1 email duy nhat. */
     private String makeUniqueEmail(String baseEmail) {
         Assert.assertTrue(baseEmail != null && baseEmail.contains("@"),
                 "Email goc khong hop le de tao email duy nhat: " + baseEmail);
         return baseEmail.replace("@", "." + System.currentTimeMillis() + "@");
     }
 
-    /** Thay the placeholder email bang tai khoan vua dang ky trong phien chay. */
     private String resolveEmail(String rawEmail, String tcId) {
         if (PLACEHOLDER_XLS_EMAIL.equals(rawEmail)) {
             Assert.assertNotNull(xlsRegisteredEmail,
@@ -73,8 +68,7 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         return rawEmail;
     }
 
-    @Test(priority = 1, dataProvider = "xlsRegisterData",
-            description = "Kiem thu Register User tu file Excel (.xls)")
+    @Test(priority = 1, dataProvider = "xlsRegisterData", description = "Kiem thu Register User tu file Excel (.xls)")
     public void testRegisterFromExcel(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
@@ -127,8 +121,7 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         }
     }
 
-    @Test(priority = 2, dependsOnMethods = "testRegisterFromExcel", dataProvider = "xlsLoginData",
-            description = "Kiem thu Login & Logout User tu file Excel (.xls)")
+    @Test(priority = 2, dependsOnMethods = "testRegisterFromExcel", dataProvider = "xlsLoginData", description = "Kiem thu Login & Logout User tu file Excel (.xls)")
     public void testLoginLogoutFromExcel(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
@@ -150,7 +143,8 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
             Assert.assertTrue(home.isLoggedIn(), "Dang nhap that bai voi tai khoan hop le: " + email);
             String loggedInText = home.getLoggedInText();
             Assert.assertTrue(loggedInText.contains(expected),
-                    "Chuoi trang thai dang nhap khong khop. Mong doi chua: [" + expected + "] - Thuc te: [" + loggedInText + "]");
+                    "Chuoi trang thai dang nhap khong khop. Mong doi chua: [" + expected + "] - Thuc te: ["
+                            + loggedInText + "]");
             Assert.assertTrue(loggedInText.contains(name),
                     "Chuoi trang thai dang nhap khong chua ten user: " + name);
 
@@ -169,8 +163,7 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         }
     }
 
-    @Test(priority = 3, dataProvider = "csvUserData",
-            description = "Kiem thu Register, Login va Logout User tu file CSV (.csv)")
+    @Test(priority = 3, dataProvider = "csvUserData", description = "Kiem thu Register, Login va Logout User tu file CSV (.csv)")
     public void testRegisterLoginLogoutFromCsv(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
@@ -221,7 +214,8 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
             String actualErr = auth.getSignupErrorMessage();
             step(tcId + " [CSV] Loi dang ky thuc te: " + actualErr);
             Assert.assertTrue(actualErr.contains(expected),
-                    "Thong bao loi Register CSV khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr + "]");
+                    "Thong bao loi Register CSV khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr
+                            + "]");
         } else if ("LOGIN_INVALID".equalsIgnoreCase(action)) {
             String email = resolveEmail(data.get("Email"), tcId);
             step(tcId + " [CSV] Kiem thu dang nhap sai thong tin tu CSV: " + email);

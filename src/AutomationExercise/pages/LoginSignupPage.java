@@ -3,9 +3,6 @@ package AutomationExercise.pages;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
-/**
- * Page Object cho trang Signup / Login (/login).
- */
 public class LoginSignupPage extends AutomationExercisePage {
 
     private static final By LOGIN_HEADING = By.cssSelector(".login-form h2");

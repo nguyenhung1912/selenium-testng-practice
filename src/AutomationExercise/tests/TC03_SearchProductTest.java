@@ -15,9 +15,6 @@ import AutomationExercise.pages.ProductDetailPage;
 import AutomationExercise.pages.ProductsPage;
 import common.ConfigReader;
 
-/**
- * Yeu cau 3: Kiem thu chuc nang tim kiem san pham tren https://automationexercise.com.
- */
 public class TC03_SearchProductTest extends BaseTest {
 
     @DataProvider(name = "csvSearchData")
@@ -26,13 +23,11 @@ public class TC03_SearchProductTest extends BaseTest {
         return DataFileUtils.readCsvData(cfg.get("csv.search.path"));
     }
 
-    /** Chuan hoa chuoi (chu thuong, bo dau gach ngang/khoang trang) de so khop linh hoat nhu Tshirt vs T-Shirt. */
     private String normalize(String text) {
         return text == null ? "" : text.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
-    @Test(dataProvider = "csvSearchData",
-            description = "Kiem thu chuc nang tim kiem san pham voi nhieu tu khoa tu file CSV")
+    @Test(dataProvider = "csvSearchData", description = "Kiem thu chuc nang tim kiem san pham voi nhieu tu khoa tu file CSV")
     public void testSearchProduct(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String keyword = data.get("Keyword");
@@ -68,7 +63,6 @@ public class TC03_SearchProductTest extends BaseTest {
             Assert.assertTrue(cardIssues.isEmpty(),
                     "San pham tim kiem thieu thong tin hien thi: " + String.join("; ", cardIssues));
 
-            // Xac minh tat ca san pham tra ve deu lien quan den tu khoa (theo ten hoac danh muc Category)
             String normKeyword = normalize(keyword);
             List<String[]> toVerifyByCategory = new ArrayList<>();
             for (int i = 0; i < productNames.size(); i++) {

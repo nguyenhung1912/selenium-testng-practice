@@ -8,9 +8,6 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
-/**
- * Page Object cho trang Danh sach san pham (/products) va chuc nang Tim kiem san pham.
- */
 public class ProductsPage extends AutomationExercisePage {
 
     private static final By PAGE_HEADING = By.cssSelector(".features_items h2.title");

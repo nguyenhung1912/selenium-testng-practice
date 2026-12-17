@@ -18,18 +18,14 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 
-/**
- * Tien ich doc du lieu Data-Driven tu file Excel (.xls / .xlsx) va file .csv.
- */
 public class DataFileUtils {
 
     private static final DataFormatter FORMATTER = new DataFormatter();
 
-    /** Doc du lieu tu file Excel (.xls hoac .xlsx) theo ten sheet. */
     public static Object[][] readExcelData(String filePath, String sheetName) {
         List<Map<String, String>> rows = new ArrayList<>();
         try (FileInputStream fis = new FileInputStream(filePath);
-             Workbook workbook = WorkbookFactory.create(fis)) {
+                Workbook workbook = WorkbookFactory.create(fis)) {
 
             Sheet sheet = workbook.getSheet(sheetName);
             if (sheet == null) {
@@ -44,7 +40,8 @@ public class DataFileUtils {
 
             for (int r = 1; r <= sheet.getLastRowNum(); r++) {
                 Row row = sheet.getRow(r);
-                if (row == null) continue;
+                if (row == null)
+                    continue;
 
                 Map<String, String> rowMap = new LinkedHashMap<>();
                 for (int c = 0; c < totalCols; c++) {
@@ -66,7 +63,6 @@ public class DataFileUtils {
         return toDataProviderArray(rows);
     }
 
-    /** Doc du lieu tu file CSV (UTF-8), ho tro gia tri chua dau phay trong dau ngoac kep. */
     public static Object[][] readCsvData(String filePath) {
         List<Map<String, String>> rows = new ArrayList<>();
         try (BufferedReader reader = Files.newBufferedReader(Path.of(filePath), StandardCharsets.UTF_8)) {
@@ -78,7 +74,8 @@ public class DataFileUtils {
 
             String line;
             while ((line = reader.readLine()) != null) {
-                if (line.trim().isEmpty()) continue;
+                if (line.trim().isEmpty())
+                    continue;
                 List<String> values = parseCsvLine(line);
 
                 Map<String, String> rowMap = new LinkedHashMap<>();
@@ -102,7 +99,6 @@ public class DataFileUtils {
         return toDataProviderArray(rows);
     }
 
-    /** Phan tich 1 dong CSV theo chuan RFC-4180 (ho tro dau ngoac kep va dau phay ben trong). */
     private static List<String> parseCsvLine(String line) {
         List<String> fields = new ArrayList<>();
         StringBuilder current = new StringBuilder();
