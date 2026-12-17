@@ -1,0 +1,7 @@
+TC_ID,Keyword,ExpectFound,Run
+SEARCH_01,Top,Y,Y
+SEARCH_02,Dress,Y,Y
+SEARCH_03,Tshirt,Y,Y
+SEARCH_04,Jeans,Y,Y
+SEARCH_05,dress,Y,Y
+SEARCH_06,NonExistentProductXYZ999,N,Y

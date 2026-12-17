@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Suite kiem thu tu dong website https://automationexercise.com
+  1) Register, Login, Logout User (Data-Driven tu file .xls va .csv)
+  2) Xac minh tat ca san pham va thong tin chi tiet san pham
+  3) Chuc nang tim kiem san pham
+  Chay bang lenh: mvn test "-DsuiteXmlFile=testng_automationexercise.xml"
+-->
+<suite name="AutomationExercise_Suite" verbose="1" parallel="none">
+
+    <test name="TC01_Register_Login_Logout_XLS_CSV">
+        <classes>
+            <class name="AutomationExercise.tests.TC01_RegisterLoginLogoutTest"/>
+        </classes>
+    </test>
+
+    <test name="TC02_Verify_All_Products_And_Detail">
+        <classes>
+            <class name="AutomationExercise.tests.TC02_VerifyAllProductsAndDetailTest"/>
+        </classes>
+    </test>
+
+    <test name="TC03_Search_Product">
+        <classes>
+            <class name="AutomationExercise.tests.TC03_SearchProductTest"/>
+        </classes>
+    </test>
+
+</suite>

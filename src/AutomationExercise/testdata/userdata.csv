@@ -1,0 +1,4 @@
+TC_ID,Action,Name,Email,Password,Title,Day,Month,Year,FirstName,LastName,Company,Address1,Address2,Country,State,City,Zipcode,MobileNumber,ExpectedResult,Run
+CSV_REG_01,REGISTER_LOGIN_LOGOUT,Csv Test User,csv.tester@example.com,CsvPass@123,Mr,15,May,1998,Csv,Tester,FPT Software,123 Le Loi,District 1,United States,California,Los Angeles,90001,0901234567,ACCOUNT CREATED!,Y
+CSV_REG_02,REGISTER_DUPLICATE_EMAIL,Csv Duplicate User,{{CSV_REGISTERED_EMAIL}},CsvPass@123,Mrs,12,April,1997,Csv,Dup,FPT Software,456 Tran Hung Dao,District 5,United States,California,Los Angeles,90001,0907654321,Email Address already exist!,Y
+CSV_LOGIN_01,LOGIN_INVALID,Invalid Csv User,notexist_csv_user@example.com,WrongPass999,,,,,,,,,,,,,,Your email or password is incorrect!,Y
