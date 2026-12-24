@@ -65,16 +65,16 @@ public class ProductsPage extends AutomationExercisePage {
             String priceText = prices.isEmpty() ? "" : prices.get(0).getText().trim();
 
             if (imgs.isEmpty() || !isImageLoaded(imgs.get(0))) {
-                issues.add("San pham #" + (i + 1) + " (" + nameText + ") anh khong hien thi hoac bi loi tai");
+                issues.add("SP #" + (i + 1) + " (" + nameText + ") ảnh lỗi hoặc không hiển thị");
             }
             if (nameText.isEmpty()) {
-                issues.add("San pham #" + (i + 1) + " bi trong ten");
+                issues.add("SP #" + (i + 1) + " bị trống tên");
             }
             if (priceText.isEmpty() || !priceText.contains("Rs.")) {
-                issues.add("San pham #" + (i + 1) + " (" + nameText + ") gia khong hop le: " + priceText);
+                issues.add("SP #" + (i + 1) + " (" + nameText + ") giá không hợp lệ: " + priceText);
             }
             if (viewLinks.isEmpty() || !viewLinks.get(0).isDisplayed()) {
-                issues.add("San pham #" + (i + 1) + " (" + nameText + ") khong hien thi nut View Product");
+                issues.add("SP #" + (i + 1) + " (" + nameText + ") thiếu nút View Product");
             }
         }
         return issues;
@@ -87,7 +87,7 @@ public class ProductsPage extends AutomationExercisePage {
     public String getProductName(int index) {
         List<WebElement> names = driver.findElements(PRODUCT_NAMES);
         if (index < 0 || index >= names.size()) {
-            throw new IndexOutOfBoundsException("Khong co ten san pham tai vi tri: " + index);
+            throw new IndexOutOfBoundsException("Không có tên SP tại vị trí: " + index);
         }
         return names.get(index).getText().trim();
     }
@@ -95,7 +95,7 @@ public class ProductsPage extends AutomationExercisePage {
     public String getProductPrice(int index) {
         List<WebElement> prices = driver.findElements(PRODUCT_PRICES);
         if (index < 0 || index >= prices.size()) {
-            throw new IndexOutOfBoundsException("Khong co gia san pham tai vi tri: " + index);
+            throw new IndexOutOfBoundsException("Không có giá SP tại vị trí: " + index);
         }
         return prices.get(index).getText().trim();
     }
@@ -103,7 +103,7 @@ public class ProductsPage extends AutomationExercisePage {
     public String getProductDetailHref(int index) {
         List<WebElement> links = driver.findElements(VIEW_PRODUCT_LINKS);
         if (index < 0 || index >= links.size()) {
-            throw new IndexOutOfBoundsException("Khong co link san pham tai vi tri: " + index);
+            throw new IndexOutOfBoundsException("Không có link SP tại vị trí: " + index);
         }
         return links.get(index).getDomAttribute("href");
     }
@@ -112,7 +112,7 @@ public class ProductsPage extends AutomationExercisePage {
         dismissConsentAndAds();
         List<WebElement> links = driver.findElements(VIEW_PRODUCT_LINKS);
         if (index < 0 || index >= links.size()) {
-            throw new IndexOutOfBoundsException("Khong co san pham tai vi tri: " + index);
+            throw new IndexOutOfBoundsException("Không có SP tại vị trí: " + index);
         }
         WebElement link = links.get(index);
         String href = link.getDomAttribute("href");

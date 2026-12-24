@@ -27,41 +27,39 @@ public class TC03_SearchProductTest extends BaseTest {
         return text == null ? "" : text.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
-    @Test(dataProvider = "csvSearchData", description = "Kiem thu chuc nang tim kiem san pham voi nhieu tu khoa tu file CSV")
+    @Test(dataProvider = "csvSearchData", description = "Tìm kiếm sản phẩm với từ khóa từ CSV")
     public void testSearchProduct(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String keyword = data.get("Keyword");
         boolean expectFound = "Y".equalsIgnoreCase(data.get("ExpectFound"));
 
-        step(tcId + ": Mo trang chu va click nut 'Products'");
+        step(tcId + ": Mở trang chủ -> Products");
         HomePage home = new HomePage(driver, timeout).open(baseUrl);
-        Assert.assertTrue(home.isHomePageVisible(), "Trang chu khong hien thi");
+        Assert.assertTrue(home.isHomePageVisible(), "Trang chủ không hiển thị");
 
         ProductsPage productsPage = home.clickProducts();
-        Assert.assertTrue(productsPage.isAllProductsPageVisible(), "Trang ALL PRODUCTS khong hien thi");
+        Assert.assertTrue(productsPage.isAllProductsPageVisible(), "Trang ALL PRODUCTS không hiển thị");
         int totalBeforeSearch = productsPage.getProductCount();
 
-        step(tcId + ": Nhap tu khoa tim kiem '" + keyword + "' va nhan nut Search");
+        step(tcId + ": Tìm kiếm '" + keyword + "'");
         productsPage.searchProduct(keyword);
 
-        step(tcId + ": Xac minh tieu de 'SEARCHED PRODUCTS' hien thi");
         Assert.assertTrue(productsPage.isSearchedProductsHeadingVisible(),
-                "Tieu de 'SEARCHED PRODUCTS' khong hien thi. Thuc te: " + productsPage.getHeadingText());
+                "Không hiện 'SEARCHED PRODUCTS'. Thực tế: " + productsPage.getHeadingText());
 
         int resultCount = productsPage.getProductCount();
         List<String> productNames = productsPage.getAllProductNames();
-        step(tcId + ": Tim thay " + resultCount + "/" + totalBeforeSearch
-                + " san pham cho tu khoa '" + keyword + "' -> " + productNames);
+        step(tcId + ": Kết quả '" + keyword + "': " + resultCount + "/" + totalBeforeSearch
+                + " SP -> " + productNames);
 
         if (expectFound) {
-            Assert.assertTrue(resultCount > 0,
-                    "Mong doi tim thay san pham cho tu khoa '" + keyword + "' nhung ket qua rong");
+            Assert.assertTrue(resultCount > 0, "Không tìm thấy sản phẩm cho '" + keyword + "'");
             Assert.assertTrue(resultCount < totalBeforeSearch,
-                    "Chuc nang tim kiem khong loc danh sach (tra ve nguyen " + resultCount + " san pham)");
+                    "Tìm kiếm không lọc danh sách (trả về đủ " + resultCount + " SP)");
 
             List<String> cardIssues = productsPage.verifyAllProductCardsDisplayInfo();
             Assert.assertTrue(cardIssues.isEmpty(),
-                    "San pham tim kiem thieu thong tin hien thi: " + String.join("; ", cardIssues));
+                    "Sản phẩm thiếu thông tin: " + String.join("; ", cardIssues));
 
             String normKeyword = normalize(keyword);
             List<String[]> toVerifyByCategory = new ArrayList<>();
@@ -85,11 +83,11 @@ public class TC03_SearchProductTest extends BaseTest {
             }
 
             Assert.assertTrue(unrelatedProducts.isEmpty(),
-                    "Co san pham tra ve khong lien quan den tu khoa '" + keyword + "': "
+                    "Sản phẩm không liên quan tới '" + keyword + "': "
                             + String.join("; ", unrelatedProducts));
         } else {
             Assert.assertEquals(resultCount, 0,
-                    "Tu khoa khong ton tai '" + keyword + "' phai tra ve 0 san pham nhung tim thay: " + resultCount);
+                    "Từ khóa '" + keyword + "' phải trả về 0 SP nhưng tìm thấy: " + resultCount);
         }
     }
 }

@@ -12,59 +12,50 @@ import AutomationExercise.pages.ProductsPage;
 
 public class TC02_VerifyAllProductsAndDetailTest extends BaseTest {
 
-        @Test(description = "Xac minh trang ALL PRODUCTS hien thi day du danh sach san pham va trang chi tiet san pham")
+        @Test(description = "Kiểm tra danh sách sản phẩm và trang chi tiết sản phẩm")
         public void testVerifyAllProductsAndProductDetail() {
-                step("Buoc 1: Mo trang chu https://automationexercise.com va xac minh trang chu hien thi");
+                step("Bước 1: Mở trang chủ");
                 HomePage home = new HomePage(driver, timeout).open(baseUrl);
-                Assert.assertTrue(home.isHomePageVisible(), "Trang chu AutomationExercise khong hien thi");
+                Assert.assertTrue(home.isHomePageVisible(), "Trang chủ không hiển thị");
 
-                step("Buoc 2: Click nut 'Products' va xac minh dieu huong den trang ALL PRODUCTS");
+                step("Bước 2: Mở trang ALL PRODUCTS");
                 ProductsPage productsPage = home.clickProducts();
                 Assert.assertTrue(productsPage.isAllProductsPageVisible(),
-                                "Khong dieu huong dung trang ALL PRODUCTS. Heading hien tai: "
+                                "Không vào được trang ALL PRODUCTS. Heading: "
                                                 + productsPage.getHeadingText());
 
-                step("Buoc 3: Xac minh danh sach tat ca san pham deu hien thi day du anh (tai thanh cong), ten, gia va link View Product");
+                step("Bước 3: Kiểm tra danh sách sản phẩm");
                 int totalProducts = productsPage.getProductCount();
-                step("Tong so san pham hien thi tren trang ALL PRODUCTS: " + totalProducts);
-                Assert.assertTrue(totalProducts > 0, "Danh sach san pham khong duoc rong");
+                step("Tổng số sản phẩm: " + totalProducts);
+                Assert.assertTrue(totalProducts > 0, "Danh sách sản phẩm rỗng");
 
                 List<String> cardIssues = productsPage.verifyAllProductCardsDisplayInfo();
                 Assert.assertTrue(cardIssues.isEmpty(),
-                                "Co san pham thieu thong tin tren trang ALL PRODUCTS: "
-                                                + String.join("; ", cardIssues));
+                                "Sản phẩm thiếu thông tin: " + String.join("; ", cardIssues));
 
                 String expectedFirstName = productsPage.getProductName(0);
                 String expectedFirstPrice = productsPage.getProductPrice(0);
 
-                step("Buoc 4: Click 'View Product' cua san pham dau tien (" + expectedFirstName + " - "
-                                + expectedFirstPrice + ")");
+                step("Bước 4: Xem chi tiết sản phẩm #1 (" + expectedFirstName + " - " + expectedFirstPrice + ")");
                 ProductDetailPage detailPage = productsPage.clickViewProduct(0);
-                Assert.assertTrue(detailPage.isOnProductDetailPage(), "Khong vao duoc trang chi tiet san pham");
+                Assert.assertTrue(detailPage.isOnProductDetailPage(), "Không vào được trang chi tiết sản phẩm");
 
-                step("Buoc 5: Xac minh day du thong tin chi tiet (anh, Name, Category, Price, Availability, Condition, Brand) va doi chieu du lieu");
-                Assert.assertTrue(detailPage.isProductImageVisible(),
-                                "Anh san pham tren trang chi tiet khong hien thi hoac bi loi tai");
-                Assert.assertTrue(detailPage.isProductNameVisible(), "Ten san pham khong hien thi");
-                Assert.assertTrue(detailPage.isCategoryVisible(),
-                                "Danh muc (Category) khong hien thi hoac thieu gia tri");
-                Assert.assertTrue(detailPage.isPriceVisible(),
-                                "Gia san pham (Price) khong hien thi hoac sai dinh dang");
-                Assert.assertTrue(detailPage.isAvailabilityVisible(),
-                                "Tinh trang con hang (Availability) khong hien thi hoac thieu gia tri");
-                Assert.assertTrue(detailPage.isConditionVisible(),
-                                "Tinh trang san pham (Condition) khong hien thi hoac thieu gia tri");
-                Assert.assertTrue(detailPage.isBrandVisible(), "Thuong hieu (Brand) khong hien thi hoac thieu gia tri");
+                step("Bước 5: Kiểm tra thông tin chi tiết sản phẩm");
+                Assert.assertTrue(detailPage.isProductImageVisible(), "Ảnh sản phẩm lỗi hoặc không hiển thị");
+                Assert.assertTrue(detailPage.isProductNameVisible(), "Tên sản phẩm không hiển thị");
+                Assert.assertTrue(detailPage.isCategoryVisible(), "Category không hiển thị");
+                Assert.assertTrue(detailPage.isPriceVisible(), "Giá sản phẩm không hiển thị hoặc sai định dạng");
+                Assert.assertTrue(detailPage.isAvailabilityVisible(), "Availability không hiển thị");
+                Assert.assertTrue(detailPage.isConditionVisible(), "Condition không hiển thị");
+                Assert.assertTrue(detailPage.isBrandVisible(), "Brand không hiển thị");
 
-                Assert.assertEquals(detailPage.getProductName(), expectedFirstName,
-                                "Ten san pham tren trang chi tiet khong khop voi trang ALL PRODUCTS");
-                Assert.assertEquals(detailPage.getPrice(), expectedFirstPrice,
-                                "Gia san pham tren trang chi tiet khong khop voi trang ALL PRODUCTS");
+                Assert.assertEquals(detailPage.getProductName(), expectedFirstName, "Tên sản phẩm không khớp");
+                Assert.assertEquals(detailPage.getPrice(), expectedFirstPrice, "Giá sản phẩm không khớp");
 
-                step("Thong tin chi tiet san pham #1 -> "
-                                + "Name: " + detailPage.getProductName()
+                step("Chi tiết SP #1 -> "
+                                + detailPage.getProductName()
                                 + " | " + detailPage.getCategory()
-                                + " | Price: " + detailPage.getPrice()
+                                + " | " + detailPage.getPrice()
                                 + " | " + detailPage.getAvailability()
                                 + " | " + detailPage.getCondition()
                                 + " | " + detailPage.getBrand());

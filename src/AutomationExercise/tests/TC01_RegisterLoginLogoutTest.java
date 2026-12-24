@@ -50,78 +50,78 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
 
     private String makeUniqueEmail(String baseEmail) {
         Assert.assertTrue(baseEmail != null && baseEmail.contains("@"),
-                "Email goc khong hop le de tao email duy nhat: " + baseEmail);
+                "Email gốc không hợp lệ: " + baseEmail);
         return baseEmail.replace("@", "." + System.currentTimeMillis() + "@");
     }
 
     private String resolveEmail(String rawEmail, String tcId) {
         if (PLACEHOLDER_XLS_EMAIL.equals(rawEmail)) {
             Assert.assertNotNull(xlsRegisteredEmail,
-                    tcId + ": Thieu tai khoan da dang ky tu sheet Register Excel (" + PLACEHOLDER_XLS_EMAIL + ")");
+                    tcId + ": Chưa có email đăng ký từ Excel (" + PLACEHOLDER_XLS_EMAIL + ")");
             return xlsRegisteredEmail;
         }
         if (PLACEHOLDER_CSV_EMAIL.equals(rawEmail)) {
             Assert.assertNotNull(csvRegisteredEmail,
-                    tcId + ": Thieu tai khoan da dang ky tu file CSV (" + PLACEHOLDER_CSV_EMAIL + ")");
+                    tcId + ": Chưa có email đăng ký từ CSV (" + PLACEHOLDER_CSV_EMAIL + ")");
             return csvRegisteredEmail;
         }
         return rawEmail;
     }
 
-    @Test(priority = 1, dataProvider = "xlsRegisterData", description = "Kiem thu Register User tu file Excel (.xls)")
+    @Test(priority = 1, dataProvider = "xlsRegisterData")
     public void testRegisterFromExcel(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
         String name = data.get("Name");
         String expected = data.get("ExpectedResult");
 
-        step(tcId + " [XLS] Mo trang chu -> Signup / Login");
+        step(tcId + ": Mở trang chủ -> Signup / Login");
         HomePage home = new HomePage(driver, timeout).open(baseUrl);
-        Assert.assertTrue(home.isHomePageVisible(), "Trang chu khong hien thi");
+        Assert.assertTrue(home.isHomePageVisible(), "Trang chủ không hiển thị");
 
         LoginSignupPage auth = home.clickSignupLogin();
-        Assert.assertTrue(auth.isSignupSectionVisible(), "Muc 'New User Signup!' khong hien thi");
+        Assert.assertTrue(auth.isSignupSectionVisible(), "Mục 'New User Signup!' không hiển thị");
 
         if ("REGISTER_SUCCESS".equalsIgnoreCase(action)) {
             String email = makeUniqueEmail(data.get("Email"));
-            step(tcId + " [XLS] Dang ky tai khoan moi voi email: " + email);
+            step(tcId + ": Đăng ký với " + email);
             SignupAccountPage signup = auth.startSignup(name, email);
 
-            Assert.assertTrue(signup.isEnterAccountInfoVisible(), "Trang 'ENTER ACCOUNT INFORMATION' khong hien thi");
-            Assert.assertEquals(signup.getPrefilledName(), name, "Ten tu dong dien san khong khop");
-            Assert.assertEquals(signup.getPrefilledEmail(), email, "Email tu dong dien san khong khop");
+            Assert.assertTrue(signup.isEnterAccountInfoVisible(), "Không hiện trang 'ENTER ACCOUNT INFORMATION'");
+            Assert.assertEquals(signup.getPrefilledName(), name, "Tên điền sẵn không khớp");
+            Assert.assertEquals(signup.getPrefilledEmail(), email, "Email điền sẵn không khớp");
 
             signup.fillAccountDetails(data).clickCreateAccount();
-            Assert.assertTrue(signup.isAccountCreatedVisible(), "Thong bao 'ACCOUNT CREATED!' khong hien thi");
+            Assert.assertTrue(signup.isAccountCreatedVisible(), "Không hiện 'ACCOUNT CREATED!'");
             Assert.assertEquals(signup.getAccountCreatedText().toUpperCase(), expected.toUpperCase());
 
             home = signup.clickContinue();
-            Assert.assertTrue(home.isLoggedIn(), "Sau khi dang ky phai tu dong dang nhap");
+            Assert.assertTrue(home.isLoggedIn(), "Đăng ký xong chưa tự đăng nhập");
             Assert.assertTrue(home.getLoggedInText().contains(name),
-                    "Trang thai dang nhap khong chua ten user: " + home.getLoggedInText());
+                    "Trạng thái đăng nhập thiếu tên user: " + home.getLoggedInText());
 
             xlsRegisteredEmail = email;
             createdAccounts.add(new String[] { email, data.get("Password") });
 
-            step(tcId + " [XLS] Thuc hien Logout sau khi dang ky");
+            step(tcId + ": Đăng xuất");
             auth = home.clickLogout();
-            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "URL sau Logout phai chua /login");
-            Assert.assertTrue(auth.isLoginSectionVisible(), "Logout xong phai quay ve trang Login");
+            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "URL sau Logout không chứa /login");
+            Assert.assertTrue(auth.isLoginSectionVisible(), "Logout xong không về trang Login");
         } else if ("REGISTER_DUPLICATE_EMAIL".equalsIgnoreCase(action)) {
             String email = resolveEmail(data.get("Email"), tcId);
-            step(tcId + " [XLS] Dang ky voi email da ton tai: " + email);
+            step(tcId + ": Đăng ký trùng email " + email);
             auth.startSignup(name, email);
 
             String actualErr = auth.getSignupErrorMessage();
-            step(tcId + " [XLS] Loi dang ky thuc te: " + actualErr);
+            step(tcId + ": Lỗi đăng ký: " + actualErr);
             Assert.assertTrue(actualErr.contains(expected),
-                    "Thong bao loi khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr + "]");
+                    "Lỗi không khớp. Mong đợi: [" + expected + "] | Thực tế: [" + actualErr + "]");
         } else {
-            Assert.fail(tcId + ": Action khong duoc ho tro trong sheet Register: " + action);
+            Assert.fail(tcId + ": Action không hỗ trợ (Register): " + action);
         }
     }
 
-    @Test(priority = 2, dependsOnMethods = "testRegisterFromExcel", dataProvider = "xlsLoginData", description = "Kiem thu Login & Logout User tu file Excel (.xls)")
+    @Test(priority = 2, dependsOnMethods = "testRegisterFromExcel", dataProvider = "xlsLoginData")
     public void testLoginLogoutFromExcel(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
@@ -130,40 +130,40 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         String password = data.get("Password");
         String expected = data.get("ExpectedResult");
 
-        step(tcId + " [XLS] Mo trang chu -> Signup / Login");
+        step(tcId + ": Mở trang chủ -> Signup / Login");
         HomePage home = new HomePage(driver, timeout).open(baseUrl);
-        Assert.assertTrue(home.isHomePageVisible(), "Trang chu khong hien thi");
+        Assert.assertTrue(home.isHomePageVisible(), "Trang chủ không hiển thị");
 
         LoginSignupPage auth = home.clickSignupLogin();
-        Assert.assertTrue(auth.isLoginSectionVisible(), "Muc 'Login to your account' khong hien thi");
+        Assert.assertTrue(auth.isLoginSectionVisible(), "Mục 'Login to your account' không hiển thị");
 
-        step(tcId + " [XLS] Dang nhap voi email: " + email);
+        step(tcId + ": Đăng nhập với " + email);
         if ("LOGIN_LOGOUT_SUCCESS".equalsIgnoreCase(action)) {
             home = auth.loginExpectSuccess(email, password);
-            Assert.assertTrue(home.isLoggedIn(), "Dang nhap that bai voi tai khoan hop le: " + email);
+            Assert.assertTrue(home.isLoggedIn(), "Đăng nhập thất bại: " + email);
             String loggedInText = home.getLoggedInText();
             Assert.assertTrue(loggedInText.contains(expected),
-                    "Chuoi trang thai dang nhap khong khop. Mong doi chua: [" + expected + "] - Thuc te: ["
+                    "Trạng thái đăng nhập không khớp. Mong đợi: [" + expected + "] | Thực tế: ["
                             + loggedInText + "]");
             Assert.assertTrue(loggedInText.contains(name),
-                    "Chuoi trang thai dang nhap khong chua ten user: " + name);
+                    "Trạng thái đăng nhập thiếu tên user: " + name);
 
-            step(tcId + " [XLS] Thuc hien Logout va xac minh quay ve trang /login");
+            step(tcId + ": Đăng xuất -> kiểm tra /login");
             auth = home.clickLogout();
-            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "URL sau Logout phai chua /login");
-            Assert.assertTrue(auth.isLoginSectionVisible(), "Sau khi Logout phai hien thi form Login");
+            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "URL sau Logout không chứa /login");
+            Assert.assertTrue(auth.isLoginSectionVisible(), "Sau Logout không hiện form Login");
         } else if ("LOGIN_INVALID".equalsIgnoreCase(action)) {
             auth.enterLoginCredentials(email, password).clickLoginButton();
             String actualErr = auth.getLoginErrorMessage();
-            step(tcId + " [XLS] Loi dang nhap thuc te: " + actualErr);
+            step(tcId + ": Lỗi đăng nhập: " + actualErr);
             Assert.assertTrue(actualErr.contains(expected),
-                    "Thong bao loi Login khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr + "]");
+                    "Lỗi Login không khớp. Mong đợi: [" + expected + "] | Thực tế: [" + actualErr + "]");
         } else {
-            Assert.fail(tcId + ": Action khong duoc ho tro trong sheet Login: " + action);
+            Assert.fail(tcId + ": Action không hỗ trợ (Login): " + action);
         }
     }
 
-    @Test(priority = 3, dataProvider = "csvUserData", description = "Kiem thu Register, Login va Logout User tu file CSV (.csv)")
+    @Test(priority = 3, dataProvider = "csvUserData")
     public void testRegisterLoginLogoutFromCsv(Map<String, String> data) {
         String tcId = data.get("TC_ID");
         String action = data.get("Action");
@@ -171,61 +171,61 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
         String password = data.get("Password");
         String expected = data.get("ExpectedResult");
 
-        step(tcId + " [CSV] Mo trang chu -> Signup / Login");
+        step(tcId + ": Mở trang chủ -> Signup / Login");
         HomePage home = new HomePage(driver, timeout).open(baseUrl);
-        Assert.assertTrue(home.isHomePageVisible(), "Trang chu khong hien thi");
+        Assert.assertTrue(home.isHomePageVisible(), "Trang chủ không hiển thị");
         LoginSignupPage auth = home.clickSignupLogin();
 
         if ("REGISTER_LOGIN_LOGOUT".equalsIgnoreCase(action)) {
             String email = makeUniqueEmail(data.get("Email"));
-            step(tcId + " [CSV] Dang ky tai khoan moi tu CSV: " + email);
+            step(tcId + ": Đăng ký với " + email);
             SignupAccountPage signup = auth.startSignup(name, email);
-            Assert.assertTrue(signup.isEnterAccountInfoVisible(), "Trang nhap thong tin tai khoan khong hien thi");
-            Assert.assertEquals(signup.getPrefilledName(), name, "Ten tu dong dien san CSV khong khop");
-            Assert.assertEquals(signup.getPrefilledEmail(), email, "Email tu dong dien san CSV khong khop");
+            Assert.assertTrue(signup.isEnterAccountInfoVisible(), "Không hiện trang nhập thông tin tài khoản");
+            Assert.assertEquals(signup.getPrefilledName(), name, "Tên điền sẵn (CSV) không khớp");
+            Assert.assertEquals(signup.getPrefilledEmail(), email, "Email điền sẵn (CSV) không khớp");
 
             signup.fillAccountDetails(data).clickCreateAccount();
-            Assert.assertTrue(signup.isAccountCreatedVisible(), "Khong thay thong bao ACCOUNT CREATED!");
+            Assert.assertTrue(signup.isAccountCreatedVisible(), "Không hiện 'ACCOUNT CREATED!'");
             Assert.assertEquals(signup.getAccountCreatedText().toUpperCase(), expected.toUpperCase());
 
             home = signup.clickContinue();
-            Assert.assertTrue(home.isLoggedIn(), "Tai khoan CSV phai o trang thai da dang nhap");
+            Assert.assertTrue(home.isLoggedIn(), "Tài khoản CSV chưa ở trạng thái đăng nhập");
             Assert.assertTrue(home.getLoggedInText().contains(name));
 
             csvRegisteredEmail = email;
             createdAccounts.add(new String[] { email, password });
 
-            step(tcId + " [CSV] Logout -> Login lai -> Logout xac minh luong day du");
+            step(tcId + ": Đăng xuất -> Đăng nhập lại -> Đăng xuất");
             auth = home.clickLogout();
-            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "Khong quay ve /login sau Logout lan 1");
-            Assert.assertTrue(auth.isLoginSectionVisible(), "Khong thay form Login sau Logout lan 1");
+            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "Không về /login sau Logout lần 1");
+            Assert.assertTrue(auth.isLoginSectionVisible(), "Không hiện form Login sau Logout lần 1");
 
             home = auth.loginExpectSuccess(email, password);
-            Assert.assertTrue(home.isLoggedIn(), "Login lai bang du lieu CSV that bai");
-            Assert.assertTrue(home.getLoggedInText().contains(name), "Ten user sau khi Login lai khong khop");
+            Assert.assertTrue(home.isLoggedIn(), "Đăng nhập lại (CSV) thất bại");
+            Assert.assertTrue(home.getLoggedInText().contains(name), "Tên user sau khi đăng nhập lại không khớp");
 
             auth = home.clickLogout();
-            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "Khong quay ve /login sau Logout lan 2");
-            Assert.assertTrue(auth.isLoginSectionVisible(), "Khong thay form Login sau Logout lan 2");
+            Assert.assertTrue(auth.getCurrentUrl().contains("/login"), "Không về /login sau Logout lần 2");
+            Assert.assertTrue(auth.isLoginSectionVisible(), "Không hiện form Login sau Logout lần 2");
         } else if ("REGISTER_DUPLICATE_EMAIL".equalsIgnoreCase(action)) {
             String email = resolveEmail(data.get("Email"), tcId);
-            step(tcId + " [CSV] Kiem thu dang ky trung email tu CSV: " + email);
+            step(tcId + ": Đăng ký trùng email " + email);
             auth.startSignup(name, email);
             String actualErr = auth.getSignupErrorMessage();
-            step(tcId + " [CSV] Loi dang ky thuc te: " + actualErr);
+            step(tcId + ": Lỗi đăng ký: " + actualErr);
             Assert.assertTrue(actualErr.contains(expected),
-                    "Thong bao loi Register CSV khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr
+                    "Lỗi đăng ký (CSV) không khớp. Mong đợi: [" + expected + "] | Thực tế: [" + actualErr
                             + "]");
         } else if ("LOGIN_INVALID".equalsIgnoreCase(action)) {
             String email = resolveEmail(data.get("Email"), tcId);
-            step(tcId + " [CSV] Kiem thu dang nhap sai thong tin tu CSV: " + email);
+            step(tcId + ": Đăng nhập sai với " + email);
             auth.enterLoginCredentials(email, password).clickLoginButton();
             String actualErr = auth.getLoginErrorMessage();
-            step(tcId + " [CSV] Loi dang nhap thuc te: " + actualErr);
+            step(tcId + ": Lỗi đăng nhập: " + actualErr);
             Assert.assertTrue(actualErr.contains(expected),
-                    "Thong bao loi Login CSV khong khop. Mong doi: [" + expected + "] - Thuc te: [" + actualErr + "]");
+                    "Lỗi đăng nhập (CSV) không khớp. Mong đợi: [" + expected + "] | Thực tế: [" + actualErr + "]");
         } else {
-            Assert.fail(tcId + ": Action khong duoc ho tro trong file CSV: " + action);
+            Assert.fail(tcId + ": Action không hỗ trợ (CSV): " + action);
         }
     }
 
@@ -235,7 +235,7 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
             String email = account[0];
             String password = account[1];
             try {
-                step("[Cleanup] Xoa tai khoan test da tao: " + email);
+                step("Xóa tài khoản test: " + email);
                 driver.manage().deleteAllCookies();
                 HomePage home = new HomePage(driver, timeout).open(baseUrl);
                 LoginSignupPage auth = home.clickSignupLogin();
@@ -243,12 +243,12 @@ public class TC01_RegisterLoginLogoutTest extends BaseTest {
                 if (home.isLoggedIn()) {
                     SignupAccountPage deleted = home.clickDeleteAccount();
                     if (deleted.isAccountDeletedVisible()) {
-                        step("[Cleanup] Da xoa thanh cong: " + email + " (" + deleted.getAccountDeletedText() + ")");
+                        step("Đã xóa: " + email);
                         deleted.clickContinue();
                     }
                 }
             } catch (Exception e) {
-                step("[Cleanup] Canh bao: khong the xoa tai khoan " + email + " - " + e.getMessage());
+                step("Không xóa được " + email + ": " + e.getMessage());
             }
         }
         createdAccounts.clear();

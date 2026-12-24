@@ -30,7 +30,7 @@ public class DataFileUtils {
             Sheet sheet = workbook.getSheet(sheetName);
             if (sheet == null) {
                 throw new IllegalArgumentException(
-                        "Khong tim thay sheet '" + sheetName + "' trong file Excel: " + filePath);
+                        "Không tìm thấy sheet '" + sheetName + "' trong file Excel: " + filePath);
             }
             Row headerRow = sheet.getRow(0);
             if (headerRow == null) {
@@ -58,7 +58,7 @@ public class DataFileUtils {
                 }
             }
         } catch (IOException e) {
-            throw new RuntimeException("Loi doc file Excel: " + filePath, e);
+            throw new RuntimeException("Lỗi đọc file Excel: " + filePath, e);
         }
         return toDataProviderArray(rows);
     }
@@ -94,7 +94,7 @@ public class DataFileUtils {
                 }
             }
         } catch (IOException e) {
-            throw new RuntimeException("Loi doc file CSV: " + filePath, e);
+            throw new RuntimeException("Lỗi đọc file CSV: " + filePath, e);
         }
         return toDataProviderArray(rows);
     }

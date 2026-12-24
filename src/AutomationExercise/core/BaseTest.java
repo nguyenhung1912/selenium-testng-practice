@@ -1,5 +1,9 @@
 package AutomationExercise.core;
 
+import java.io.PrintStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.testng.annotations.AfterClass;
@@ -18,19 +22,26 @@ public abstract class BaseTest {
     protected String baseUrl;
     protected int timeout;
 
+    static {
+        if (!StandardCharsets.UTF_8.equals(Charset.defaultCharset())) {
+            System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
+            System.setErr(new PrintStream(System.err, true, StandardCharsets.UTF_8));
+        }
+    }
+
     @BeforeClass(alwaysRun = true)
     public void setUpClass() {
         config = new ConfigReader(CONFIG_PATH);
         baseUrl = config.get("base.url");
         timeout = config.getInt("explicit.wait", 15);
         initBrowser();
-        System.out.println("[AutomationExercise] Bat dau chay: " + getClass().getSimpleName());
+        System.out.println("Bắt đầu: " + getClass().getSimpleName());
     }
 
     @BeforeMethod(alwaysRun = true)
     public void ensureBrowserAlive() {
         if (!isBrowserAlive()) {
-            step("Phat hien trinh duyet da dong bat ngo -> khoi tao lai WebDriver");
+            step("Trình duyệt đã đóng -> khởi tạo lại WebDriver");
             DriverManager.quitDriver();
             initBrowser();
         }
@@ -70,7 +81,7 @@ public abstract class BaseTest {
             }
         } finally {
             DriverManager.quitDriver();
-            System.out.println("[AutomationExercise] Ket thuc: " + getClass().getSimpleName());
+            System.out.println("Kết thúc: " + getClass().getSimpleName());
         }
     }
 }

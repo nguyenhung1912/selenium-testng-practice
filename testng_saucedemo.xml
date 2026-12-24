@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!--
+  Suite kiem thu tu dong website https://www.saucedemo.com/ (Swag Labs)
+  1) Test chuc nang sap xep san pham (2 trong 3 kieu: Name Z to A, Price low to high)
+  2) Test chuc nang Remove voi 2 test case
+  3) Xuat file bao cao ket qua test (TXT tai test-output/SauceDemo_Report/SauceDemo_TestResult.txt)
+  Chay bang lenh: mvn test "-DsuiteXmlFile=testng_saucedemo.xml"
+-->
+<suite name="SauceDemo_Suite" verbose="1" parallel="none">
+
+    <listeners>
+        <listener class-name="SauceDemo.core.TestReportListener"/>
+    </listeners>
+
+    <test name="TC01_Sort_Products">
+        <classes>
+            <class name="SauceDemo.tests.TC01_SortProductsTest"/>
+        </classes>
+    </test>
+
+    <test name="TC02_Remove_Product">
+        <classes>
+            <class name="SauceDemo.tests.TC02_RemoveProductTest"/>
+        </classes>
+    </test>
+
+</suite>
